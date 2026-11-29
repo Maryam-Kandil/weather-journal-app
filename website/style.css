@@ -1,111 +1,472 @@
-body{
-    background: #fffff8;
+/* ==============================
+   1. Color Variables
+================================ */
+
+:root {
+    --color-primary: #263F46;
+    --color-secondary: #6F9B91;
+    --color-accent: #E9A879;
+
+    --color-background: #F7F7F2;
+    --color-surface: #FFFFFF;
+    --color-surface-soft: #DCEBE5;
+
+    --color-text: #263F46;
+    --color-text-muted: #71827B;
+
+    --color-input: #F0F4F1;
+    --color-border: #E5DED2;
+
+    --shadow-soft: 0 8px 24px rgba(38, 63, 70, 0.08);
+    --shadow-hover: 0 12px 28px rgba(38, 63, 70, 0.14);
+
+    --transition: 0.25s ease;
+}
+
+
+/* ==============================
+   2. Global Styles
+================================ */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    background: var(--color-background);
+    color: var(--color-text);
+
     font-family: -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-#app{
+
+/* ==============================
+   3. Main Application Layout
+================================ */
+
+#app {
     display: grid;
-    grid-auto-rows: minmax(150px, auto);
-    /* grid-template-columns:  */
-    height:100vh;
-    background: #f23557;
-    color: #f0d43a;
-    justify-content: center;
-    grid-gap: 1em;
-    font-size: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    justify-items: center;
+    align-content: start;
+    gap: 1.5rem;
+
+    min-height: 100vh;
+    padding: 2.5rem 1.25rem;
+
+    background: var(--color-background);
+    color: var(--color-text);
+
     font-family: 'Oswald', sans-serif;
+    font-size: 20px;
 }
 
-.holder{
 
+/* ==============================
+   4. Common Container
+================================ */
+
+.holder {
+    width: 100%;
+    max-width: 650px;
 }
 
-.entry{
-    background: rgba(59, 74, 107, .4);
-}
 
-#entryHolder{
-
-}
-
-#date{
-
-}
-
-#temp{
-
-}
-
-#content{
-
-}
+/* ==============================
+   5. Header
+================================ */
 
 .headline {
+    position: relative;
+    overflow: hidden;
 
+    padding: 2rem;
+
+    background: var(--color-primary);
+    color: var(--color-surface);
+
+    text-align: center;
+
+    border-radius: 16px;
+    box-shadow: var(--shadow-soft);
 }
-.title{
 
+/* Decorative accent */
+
+.headline::after {
+    content: '';
+
+    position: absolute;
+
+    width: 120px;
+    height: 120px;
+
+    right: -35px;
+    top: -55px;
+
+    background: var(--color-secondary);
+    opacity: 0.35;
+
+    border-radius: 50%;
 }
 
-/*  Basic Styling To Override Default For Basic HTML Elements */
-label{
-    display:block;
-    font-size: 27px;
+.headline h1 {
+    position: relative;
+    z-index: 1;
+
+    margin: 0;
+
+    font-size: clamp(2rem, 5vw, 2.6rem);
+    font-weight: 600;
+    letter-spacing: 1px;
 }
 
-input{
-    display:block;
-    height: 60px;
-    width: 320px;
-    background:#22b2da;
-    color: #f0d43a;
-    font-size: 20px;
-    font-family: 'Oswald', sans-serif;
+
+/* ==============================
+   6. Input Sections
+================================ */
+
+.zip,
+.feel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+
+    padding: 1.5rem;
+
+    background: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+
+    box-shadow: var(--shadow-soft);
+
+    transition: box-shadow var(--transition);
+}
+
+.zip:hover,
+.feel:hover {
+    box-shadow: var(--shadow-hover);
+}
+
+
+/* Labels */
+
+label {
+    display: block;
+
+    color: var(--color-primary);
+
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+
+/* ==============================
+   7. Input Fields
+================================ */
+
+input,
+textarea {
+    width: 100%;
+    padding: 1rem;
+
+    background: var(--color-input);
+    color: var(--color-text);
+
+    font-family: inherit;
+    font-size: 1rem;
+
+    border: 2px solid transparent;
+    border-radius: 8px;
+
+    transition:
+        border-color var(--transition),
+        background-color var(--transition),
+        box-shadow var(--transition);
+}
+
+
+/* ZIP Code Input */
+
+input {
+    min-height: 55px;
+}
+
+
+/* Feelings Textarea */
+
+textarea {
+    min-height: 170px;
+
+    resize: vertical;
+    line-height: 1.6;
+}
+
+
+/* Placeholder */
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.85;
+}
+
+
+/* Input Focus */
+
+input:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+
+    background: var(--color-surface);
+    border-color: var(--color-secondary);
+
+    box-shadow: 0 0 0 3px rgba(111, 155, 145, 0.15);
+}
+
+
+/* ==============================
+   8. Generate Button
+================================ */
+
+button {
+    align-self: flex-start;
+
+    min-width: 180px;
+    min-height: 55px;
+    padding: 0.8rem 1.8rem;
+
+    background: var(--color-secondary);
+    color: var(--color-surface);
+
+    font-family: inherit;
+    font-size: 1.2rem;
+    font-weight: 600;
+
     border: none;
+    border-radius: 8px;
+
+    box-shadow: var(--shadow-soft);
+
+    cursor: pointer;
+
+    transition:
+        background-color var(--transition),
+        transform var(--transition),
+        box-shadow var(--transition),
+        opacity var(--transition);
 }
 
-button{
-    width: 400px;
-    height: 100px;
-    background: #3b4a6b;
-    color: #f0d43a;
-    font-size: 26px;
-    font-family: 'Oswald', sans-serif;
-    border: none;
-    box-shadow: 2px 4px 5px #444;
-}
-h1{
-    font-size: 36px;
+
+/* Hover */
+
+button:hover:not(:disabled) {
+    background: var(--color-primary);
+
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
 }
 
-textarea{
-    background:#22b2da;
-    color: #f0d43a;
-    font-size: 20px;
-    font-family: 'Oswald', sans-serif;
+
+/* Active */
+
+button:active:not(:disabled) {
+    transform: translateY(-1px);
 }
-/* Reset style for HTML element on active to have no border*/
-input:focus,
-select:focus,
-textarea:focus,
-button:focus {
-    outline: none;
+
+
+/* Keyboard Focus */
+
+button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 4px;
 }
-/* Style for Placeholder Text*/
-::placeholder { /* Firefox, Chrome, Opera */ 
-    color: #f0d43a; 
-    font-family: 'Oswald', sans-serif;
 
-} 
-  
-:-ms-input-placeholder { /* Internet Explorer 10-11 */ 
-    color: #f0d43a; 
-    font-family: 'Oswald', sans-serif;
 
-} 
-  
-::-ms-input-placeholder { /* Microsoft Edge */ 
-    color: #f0d43a; 
-    font-family: 'Oswald', sans-serif;
+/* Disabled */
 
-} 
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* ==============================
+   9. Error Message
+================================ */
+
+#error {
+    margin: 0;
+    padding: 0.25rem 0;
+
+    color: #B94D43;
+
+    font-family: sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#error:empty {
+    display: none;
+}
+
+
+/* ==============================
+   10. Latest Journal Entry
+================================ */
+
+.entry {
+    padding: 1.75rem;
+
+    background: var(--color-surface-soft);
+    color: var(--color-primary);
+
+    border: 1px solid rgba(111, 155, 145, 0.2);
+    border-radius: 14px;
+
+    box-shadow: var(--shadow-soft);
+}
+
+
+/* Entry Title */
+
+.title {
+    margin: 0 0 1.25rem;
+
+    color: var(--color-primary);
+
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+
+/* Entry Content Layout */
+
+#entryHolder {
+    display: grid;
+    gap: 0.85rem;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* Date */
+
+#date {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+}
+
+
+/* Temperature */
+
+#temp {
+    color: var(--color-primary);
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+
+/* Feeling */
+
+#content {
+    padding-top: 0.75rem;
+
+    color: var(--color-text);
+    line-height: 1.7;
+
+    border-top: 1px solid var(--color-border);
+}
+
+
+/* ==============================
+   11. Responsive Design
+================================ */
+
+/* Tablets */
+
+@media (max-width: 768px) {
+
+    #app {
+        gap: 1.25rem;
+        padding: 1.75rem 1rem;
+    }
+
+    .headline {
+        padding: 1.75rem 1rem;
+    }
+
+    .zip,
+    .feel {
+        padding: 1.25rem;
+    }
+
+    button {
+        width: 100%;
+    }
+}
+
+
+/* Mobile */
+
+@media (max-width: 480px) {
+
+    #app {
+        gap: 1rem;
+        padding: 1rem 0.75rem;
+
+        font-size: 18px;
+    }
+
+    .headline h1 {
+        font-size: 1.8rem;
+    }
+
+    label {
+        font-size: 1.1rem;
+    }
+
+    input,
+    textarea {
+        font-size: 1rem;
+    }
+
+    .entry {
+        padding: 1.25rem;
+    }
+
+    .title {
+        font-size: 1.3rem;
+    }
+}
+
+
+/* ==============================
+   12. Reduced Motion Accessibility
+================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
