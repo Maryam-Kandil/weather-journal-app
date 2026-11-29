@@ -139,4 +139,6 @@ The application handles several cases, including:
 
 ## Author
 
-Maryam Kandil
+**Maryam Kandil**  
+Curious and driven **software engineer** exploring the intersection of **AI**, **web apps**, and **IoT innovation**.  
+Passionate about turning ideas into **interactive, intelligent systems** that make technology more human.
