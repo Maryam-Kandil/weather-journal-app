@@ -128,9 +128,5 @@ The application handles:
 ## Author
 
 **Maryam Kandil**  
-Curious and driven **software engineer** exploring the intersection of **AI**, **web apps**, and **IoT innovation**.  
-<<<<<<< HEAD
+Curious and driven **software engineer** exploring the intersection of **AI**, **web apps**, and **IoT innovation**.
 Passionate about turning ideas into **interactive, intelligent systems** that make technology more human.
-=======
-Passionate about turning ideas into **interactive, intelligent systems** that make technology more human.
->>>>>>> 643a793 (Update weather journal app)
