@@ -1,53 +1,41 @@
 # Weather Journal App
 
-A web application that retrieves real-time weather data using the OpenWeatherMap API and allows users to create a journal entry by recording their feelings.
+A web application that retrieves real-time weather data through a Node.js and Express backend using the OpenWeatherMap API, allowing users to record their feelings alongside the current temperature and view their latest journal entry.
 
 ## Overview
 
-The Weather Journal App combines weather information with personal journaling. Users can enter a ZIP code, retrieve the current temperature, write how they feel, and view their latest journal entry.
-
-The application uses asynchronous JavaScript requests to communicate with a Node.js and Express backend.
+Users enter a ZIP code and a short note about how they feel. The frontend sends asynchronous requests to the backend, which fetches the temperature from OpenWeatherMap, validates the journal entry, and stores the most recent entry in memory.
 
 ## Features
 
-- Retrieve current temperature using a ZIP code.
-- Integrate with the OpenWeatherMap API.
-- Record personal feelings alongside weather information.
-- Display the latest journal entry dynamically.
-- Validate user input before processing requests.
-- Handle API errors and backend connection issues.
-- Responsive user interface for different screen sizes.
+- Retrieve current temperature by ZIP code via a backend proxy endpoint (`/weather`).
+- Record personal feelings alongside the current date and temperature.
+- Display the latest saved journal entry dynamically.
+- Validate user inputs, field lengths, and request payload sizes.
+- Handle API errors, invalid ZIP codes, timeouts, and server errors.
+- Responsive layout across desktop and mobile screens.
 
 ## Technologies Used
 
 **Frontend**
-
 - HTML5
 - CSS3
-- JavaScript (ES6+)
-- Fetch API
-- Async/Await
+- JavaScript (ES6+), Fetch API, Async/Await
 
 **Backend**
-
-- Node.js
-- Express.js
-- dotenv
+- Node.js, Express.js, dotenv
 
 **External API**
-
 - OpenWeatherMap API
 
 ## Project Structure
 
 ```text
 weather-journal-app/
-│
 ├── website/
 │   ├── index.html
 │   ├── style.css
 │   └── app.js
-│
 ├── server.js
 ├── package.json
 ├── package-lock.json
@@ -55,6 +43,7 @@ weather-journal-app/
 ├── .gitignore
 └── README.md
 ```
+
 ## Getting Started
 
 ### Prerequisites
@@ -66,79 +55,82 @@ weather-journal-app/
 ### Installation
 
 1. Clone the repository:
-   ```bash
-   git clone https://github.com/Maryam-Kandil/weather-journal-app.git
-   ```
+
+```bash
+git clone  https://github.com/Maryam-Kandil/weather-journal-app.git
+```
 
 2. Navigate to the project directory:
-   ```bash
-   cd weather-journal-app
-   ```
+
+```bash
+cd weather-journal-app
+```
 
 3. Install dependencies:
-   ```bash
-   npm install
-   ```
 
-4. Create a `.env` file in the project root and configure the required environment variables:
-   ```ini
-   PORT=3000
-   OPENWEATHER_API_KEY=your_api_key
-   OPENWEATHER_BASE_URL=https://api.openweathermap.org/data/2.5/weather
-   ```
+```bash
+npm install
+```
 
-### Run the Application
+4. Create a `.env` file in the project root (you can copy `.env.example`) and configure your variables:
 
-Start the backend server:
+```env
+PORT=3300
+OPENWEATHER_API_KEY=your_api_key
+OPENWEATHER_BASE_URL=https://api.openweathermap.org/data/2.5/weather
+```
+
+Keep `.env` private and out of version control.
+
+### Running the Application
+
+Start the server:
 
 ```bash
 npm start
 ```
 
-Open the following address in your browser:
+Open `http://localhost:3300` (or the `PORT` configured in `.env`) in your browser.
 
-```text
-http://localhost:3000
-```
 ## API Endpoints
 
-| Method | Endpoint                 | Description                                                  |
-| ------ | ------------------------ | ------------------------------------------------------------ |
-| GET    | `/weather?zip={zipCode}` | Retrieves the current temperature for the provided ZIP code. |
-| POST   | `/postData`              | Validates and stores the latest journal entry.               |
-| GET    | `/getAllData`            | Retrieves the latest stored journal entry.                   |
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/weather?zip={zipCode}` | Retrieves the current temperature (in Celsius) for the given ZIP code. |
+| `POST` | `/postData` | Validates and stores the latest journal entry (`temp`, `date`, `feeling`). |
+| `GET` | `/getAllData` | Retrieves the latest stored journal entry. |
 
 ## Data Handling
 
-The application currently stores the latest journal entry in server memory.
+The application currently stores the latest journal entry in server memory (`projectData`):
 
-This means:
+- Only the most recent entry is kept.
+- Submitting a new entry overwrites the previous one.
+- Data is cleared when the server restarts.
 
-- Only the most recent entry is retained.
-- Data is not stored permanently.
-- Entries are cleared when the server restarts.
+## Error Handling
 
-## Error Handling and Validation
-
-The application handles several cases, including:
-
-- Missing ZIP code.
-- Invalid ZIP code or unsuccessful weather API response.
-- Missing journal feelings.
-- Invalid journal data.
+The application handles:
+- Missing or invalid input.
+- Invalid weather API responses.
 - Missing API configuration.
-- Weather API request timeout.
-- Backend connection errors.
+- Weather API request timeouts.
+- Oversized request payloads and malformed JSON.
+- Backend and server errors.
 
 ## Future Improvements
 
-- Store journal entries persistently using a database.
-- Allow users to view previous journal entries.
-- Add user authentication and personal journals.
-- Display additional weather information.
+- Persist entries using a relational database.
+- Support viewing past journal entries.
+- Add user accounts and authentication.
+- Display additional weather details beyond temperature.
 
 ## Author
 
 **Maryam Kandil**  
 Curious and driven **software engineer** exploring the intersection of **AI**, **web apps**, and **IoT innovation**.  
+<<<<<<< HEAD
 Passionate about turning ideas into **interactive, intelligent systems** that make technology more human.
+=======
+Passionate about turning ideas into **interactive, intelligent systems** that make technology more human.
+>>>>>>> 643a793 (Update weather journal app)

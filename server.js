@@ -1,211 +1,217 @@
-/* ==============================
-   1. Environment Configuration
-================================ */
-
-// Load environment variables from .env
 require('dotenv').config();
 
-
-/* ==============================
-   2. Dependencies and App Setup
-================================ */
-
-// Import Express
 const express = require('express');
 
-// Initialize Express application
 const app = express();
+app.disable('x-powered-by');
 
-// Store the latest weather journal entry
-// Note: Data is stored temporarily in memory
+const MAX_FEELING_LENGTH = 300;
+const MAX_DATE_LENGTH = 40;
+const MAX_ZIP_LENGTH = 20;
+
+// Holds the most recent entry in memory until the server restarts
 let projectData = {};
 
-
-/* ==============================
-   3. Middleware Configuration
-================================ */
-
-// Parse URL-encoded request bodies
-app.use(express.urlencoded({ extended: false }));
-
-// Parse incoming JSON request bodies
-app.use(express.json());
-
-// Serve static files from the website folder
+app.use(express.urlencoded({ extended: false, limit: '10kb' }));
+app.use(express.json({ limit: '10kb' }));
 app.use(express.static('website'));
 
-
-/* ==============================
-   4. POST Route: Save Journal Data
-================================ */
-
-// Receive and store temperature, date, and user feelings
-app.post('/postData', (request, response) => {
+function isValidWeatherUrl(rawUrl) {
     try {
-        const { temp, date, feeling } = request.body;
+        const parsed = new URL(rawUrl);
 
-        // Validate required fields
-        if (
-            typeof temp !== 'number' ||
-            !Number.isFinite(temp) ||
-            typeof date !== 'string' ||
-            !date.trim() ||
-            typeof feeling !== 'string' ||
-            !feeling.trim()
-        ) {
-            return response.status(400).json({
-                error: 'Invalid journal data'
+        return (
+            parsed.protocol === 'https:' &&
+            parsed.hostname === 'api.openweathermap.org' &&
+            parsed.pathname === '/data/2.5/weather'
+        );
+    } catch {
+        return false;
+    }
+}
+
+
+// Save Journal Data
+app.post('/postData', (req, res) => {
+    try {
+        const { temp, date, feeling } = req.body;
+
+        const validTemp =
+            typeof temp === 'number' &&
+            Number.isFinite(temp);
+
+        const trimmedDate =
+            typeof date === 'string' ? date.trim() : '';
+
+        const trimmedFeeling =
+            typeof feeling === 'string' ? feeling.trim() : '';
+
+        const validDate =
+            trimmedDate.length > 0 &&
+            trimmedDate.length <= MAX_DATE_LENGTH;
+
+        const validFeeling =
+            trimmedFeeling.length > 0 &&
+            trimmedFeeling.length <= MAX_FEELING_LENGTH;
+
+        if (!validTemp || !validDate || !validFeeling) {
+            return res.status(400).json({
+                error: 'Invalid journal data or field length exceeded'
             });
         }
 
-        // Store the latest journal entry
         projectData = {
             temp,
-            date,
-            feeling: feeling.trim()
+            date: trimmedDate,
+            feeling: trimmedFeeling
         };
 
-        // Return the saved data
-        response.status(200).json(projectData);
+        return res.status(200).json(projectData);
 
     } catch (error) {
         console.error('Error saving journal data:', error);
 
-        response.status(500).json({
+        return res.status(500).json({
             error: 'Unable to save journal data'
         });
     }
 });
 
 
-/* ==============================
-   5. GET Route: Retrieve Journal Data
-================================ */
-
-// Return the latest saved journal entry
-app.get('/getAllData', (request, response) => {
-    response.status(200).json(projectData);
+// Retrieve Journal Data
+app.get('/getAllData', (req, res) => {
+    return res.status(200).json(projectData);
 });
 
 
-/* ==============================
-   6. GET Route: Retrieve Weather Data
-================================ */
-
-// Fetch weather information from OpenWeatherMap
-app.get('/weather', async (request, response) => {
+// Retrieve Weather Data
+app.get('/weather', async (req, res) => {
     try {
-        // Get ZIP code from the request query
-        const zipCode = request.query.zip;
+        const rawZip =
+            typeof req.query.zip === 'string'
+                ? req.query.zip.trim()
+                : '';
 
-        // Validate ZIP code
-        if (
-            typeof zipCode !== 'string' ||
-            !zipCode.trim()
-        ) {
-            return response.status(400).json({
-                error: 'ZIP code is required'
+        if (!rawZip || rawZip.length > MAX_ZIP_LENGTH) {
+            return res.status(400).json({
+                error: 'A valid ZIP code is required'
             });
         }
 
-        // Read API configuration from environment variables
         const apiKey = process.env.OPENWEATHER_API_KEY;
         const baseURL = process.env.OPENWEATHER_BASE_URL;
 
-        // Check whether API configuration exists
-        if (!apiKey || !baseURL) {
-            return response.status(500).json({
-                error: 'Weather API configuration is missing'
+        if (!apiKey || !baseURL || !isValidWeatherUrl(baseURL)) {
+            return res.status(500).json({
+                error: 'Weather service configuration is invalid'
             });
         }
 
-        // Build query parameters for the weather API request
         const params = new URLSearchParams({
-            zip: zipCode.trim(),
+            zip: rawZip,
             appid: apiKey,
             units: 'metric'
         });
 
-        // Send request to OpenWeatherMap
-        // Abort the request if it takes longer than 10 seconds
-        const weatherResponse = await fetch(
-            `${baseURL}?${params}`,
-            {
-                signal: AbortSignal.timeout(10000)
-            }
-        );
+        const weatherResponse = await fetch(`${baseURL}?${params}`, {
+            signal: AbortSignal.timeout(10000)
+        });
 
-        // Handle unsuccessful API responses
         if (!weatherResponse.ok) {
             const rawError = await weatherResponse.text();
             let details = rawError;
 
-            // Try to extract the error message from JSON
             try {
                 const parsedError = JSON.parse(rawError);
                 details = parsedError.message || rawError;
-            } catch (_) {
-                // Keep the original response if it is not JSON
+            } catch {
+                // Non-JSON error body from upstream
             }
 
             console.error(
-                'OpenWeatherMap Status:',
-                weatherResponse.status
+                `OpenWeatherMap error (${weatherResponse.status}):`,
+                details
             );
 
-            console.error('OpenWeatherMap Error:', details);
+            if (weatherResponse.status === 404) {
+                return res.status(404).json({
+                    error: 'Location not found for the given ZIP code'
+                });
+            }
 
-            return response.status(502).json({
-                error: 'Unable to retrieve weather data',
-                details
+            if (weatherResponse.status === 400) {
+                return res.status(400).json({
+                    error: 'Invalid ZIP code format'
+                });
+            }
+
+            return res.status(502).json({
+                error: 'Unable to retrieve weather data'
             });
         }
 
-        // Parse the weather API response
         const weatherData = await weatherResponse.json();
+        const temp = weatherData?.main?.temp;
 
-        // Validate the received weather data
         if (
-            !weatherData.main ||
-            typeof weatherData.main.temp !== 'number' ||
-            !Number.isFinite(weatherData.main.temp)
+            typeof temp !== 'number' ||
+            !Number.isFinite(temp)
         ) {
-            return response.status(502).json({
-                error: 'Invalid weather data received'
+            return res.status(502).json({
+                error: 'Unexpected weather data format'
             });
         }
 
-        // Return only the temperature to the frontend
-        response.status(200).json({
-            temp: weatherData.main.temp
-        });
+        return res.status(200).json({ temp });
 
     } catch (error) {
-        // Handle unexpected server and network errors
-        console.error('Weather API error:', error);
+        console.error('Weather route error:', error);
 
-        // Handle request timeout
-        if (error.name === 'TimeoutError') {
-            return response.status(504).json({
-                error: 'Weather API request timed out'
+        if (
+            error.name === 'TimeoutError' ||
+            error.name === 'AbortError'
+        ) {
+            return res.status(504).json({
+                error: 'Weather request timed out'
             });
         }
 
-        response.status(500).json({
+        return res.status(500).json({
             error: 'Internal server error'
         });
     }
 });
 
 
-/* ==============================
-   7. Server Configuration
-================================ */
+// Handle body size limits and malformed JSON consistently
+app.use((err, req, res, next) => {
+    if (err.type === 'entity.too.large') {
+        return res.status(413).json({
+            error: 'Request body is too large'
+        });
+    }
 
-// Read the port from environment variables
+    if (
+        err instanceof SyntaxError &&
+        err.status === 400 &&
+        'body' in err
+    ) {
+        return res.status(400).json({
+            error: 'Malformed JSON payload'
+        });
+    }
+
+    console.error('Unhandled server error:', err);
+
+    return res.status(500).json({
+        error: 'Internal server error'
+    });
+});
+
+
+// Start Server
 const port = process.env.PORT || 3000;
 
-// Start the Express server after registering all routes
 app.listen(port, () => {
-    console.log(`Server is running at port ${port}`);
+    console.log(`Server running on port ${port}`);
 });

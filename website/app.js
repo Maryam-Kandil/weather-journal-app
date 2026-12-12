@@ -1,213 +1,188 @@
-/* ==============================
-   1. Global Variables
-================================ */
+const zipInput = document.querySelector('#zip');
+const feelingsInput = document.querySelector('#feelings');
+const tempEl = document.querySelector('#temp');
+const dateEl = document.querySelector('#date');
+const contentEl = document.querySelector('#content');
+const generateBtn = document.querySelector('#generate');
+const errorEl = document.querySelector('#error');
 
-// Select the HTML elements needed for the application
-const zipCode = document.querySelector('#zip');
-const feelings = document.querySelector('#feelings');
-const temperature = document.querySelector('#temp');
-const theDate = document.querySelector('#date');
-const content = document.querySelector('#content');
-const generate = document.querySelector('#generate');
-const errorMessage = document.querySelector('#error');
+const MAX_FEELING_LENGTH = 300;
 
-
-/* ==============================
-   2. Function: Create Current Date
-================================ */
-
-// Create a date string using the current date
-function createDate() {
-    const d = new Date();
-
-    const month = d.getMonth() + 1;
-    const day = d.getDate();
-    const year = d.getFullYear();
-
-    return `${month}.${day}.${year}`;
+function formatCurrentDate() {
+    const now = new Date();
+    return `${now.getMonth() + 1}.${now.getDate()}.${now.getFullYear()}`;
 }
 
+async function parseErrorMessage(response, fallbackMessage) {
+    const text = await response.text();
 
-/* ==============================
-   3. Function: Get Temperature
-================================ */
-
-// Request weather data from our local backend
-async function getTemp() {
-    const zipCodeValue = zipCode.value.trim();
-
-    // Validate ZIP code input
-    if (!zipCodeValue) {
-        throw new Error('Please enter a ZIP code');
+    if (!text) {
+        return fallbackMessage;
     }
 
-    // Send a request to the backend weather endpoint
+    try {
+        const parsed = JSON.parse(text);
+        return parsed.error || fallbackMessage;
+    } catch {
+        return fallbackMessage;
+    }
+}
+
+function setError(message) {
+    if (errorEl) {
+        errorEl.textContent = message;
+    } else if (contentEl) {
+        contentEl.textContent = message;
+    }
+}
+
+function clearError() {
+    if (errorEl) {
+        errorEl.textContent = '';
+    }
+}
+
+async function fetchTemperature(zip) {
     const response = await fetch(
-        `/weather?zip=${encodeURIComponent(zipCodeValue)}`
+        `/weather?zip=${encodeURIComponent(zip)}`
     );
 
-    // Handle unsuccessful responses
     if (!response.ok) {
-        const errorData = await response.json();
-
-        throw new Error(
-            errorData.details ||
-            errorData.error ||
+        const message = await parseErrorMessage(
+            response,
             'Unable to retrieve weather data'
         );
+
+        throw new Error(message);
     }
 
-    // Extract and validate temperature
-    const tempData = await response.json();
-    const temp = tempData.temp;
+    const data = await response.json();
 
     if (
-        typeof temp !== 'number' ||
-        !Number.isFinite(temp)
+        typeof data.temp !== 'number' ||
+        !Number.isFinite(data.temp)
     ) {
-        throw new Error('Invalid temperature value');
+        throw new Error('Invalid temperature value received');
     }
 
-    return temp;
+    return data.temp;
 }
 
-
-/* ==============================
-   4. Function: Post Journal Data
-================================ */
-
-// Send temperature, date and feelings to the backend
-async function postData(data) {
+async function saveJournalEntry(entry) {
     const response = await fetch('/postData', {
         method: 'POST',
-
         headers: {
             'Content-Type': 'application/json'
         },
-
-        body: JSON.stringify(data)
+        body: JSON.stringify(entry)
     });
 
-    // Handle unsuccessful responses
     if (!response.ok) {
-        const errorData = await response.json();
-
-        throw new Error(
-            errorData.error ||
-            'Unable to save data'
+        const message = await parseErrorMessage(
+            response,
+            'Unable to save entry'
         );
+
+        throw new Error(message);
     }
 
-    return await response.json();
+    return response.json();
 }
 
-
-/* ==============================
-   5. Function: Get Saved Data
-================================ */
-
-// Retrieve the latest journal entry from the backend
-async function getData() {
+async function fetchLatestEntry() {
     const response = await fetch('/getAllData');
 
-    // Handle unsuccessful responses
     if (!response.ok) {
-        const errorData = await response.json();
-
-        throw new Error(
-            errorData.error ||
-            'Unable to retrieve saved data'
+        const message = await parseErrorMessage(
+            response,
+            'Unable to retrieve saved entry'
         );
+
+        throw new Error(message);
     }
 
-    return await response.json();
+    return response.json();
 }
 
+function renderEntry(entry) {
+    if (
+        !entry ||
+        typeof entry.temp !== 'number' ||
+        !Number.isFinite(entry.temp)
+    ) {
+        return;
+    }
 
-/* ==============================
-   6. Function: Generate UI
-================================ */
+    if (tempEl) {
+        tempEl.textContent =
+            `Temperature: ${Math.round(entry.temp)}°C`;
+    }
 
-// Display the retrieved journal data on the webpage
-function generateUI(allData) {
-    temperature.textContent =
-        'Temperature: ' + Math.round(allData.temp) + ' degrees';
+    if (dateEl) {
+        dateEl.textContent = `Date: ${entry.date || ''}`;
+    }
 
-    theDate.textContent = 'Date: ' + allData.date;
-
-    content.textContent = 'Feelings: ' + allData.feeling;
+    if (contentEl) {
+        contentEl.textContent = `Feelings: ${entry.feeling || ''}`;
+    }
 }
 
+async function handleGenerate() {
+    if (!zipInput || !feelingsInput || !generateBtn) {
+        return;
+    }
 
-/* ==============================
-   7. Function: Handle Generate Button
-================================ */
+    const zip = zipInput.value.trim();
+    const feeling = feelingsInput.value.trim();
 
-// Handle the user's click on the Generate button
-function doAction() {
-    generate.addEventListener('click', async function () {
+    clearError();
 
-        // Prevent multiple requests while processing
-        generate.disabled = true;
+    if (!zip) {
+        setError('Please enter a ZIP code.');
+        return;
+    }
 
-        // Clear previous error message
-        if (errorMessage) {
-            errorMessage.textContent = '';
-        }
+    if (!feeling) {
+        setError('Please enter how you are feeling.');
+        return;
+    }
 
-        try {
-            // Get and validate user's feelings
-            const feeling = feelings.value.trim();
+    if (feeling.length > MAX_FEELING_LENGTH) {
+        setError(
+            `Feelings must be ${MAX_FEELING_LENGTH} characters or fewer.`
+        );
+        return;
+    }
 
-            if (!feeling) {
-                throw new Error(
-                    'Please enter how you are feeling'
-                );
-            }
+    generateBtn.disabled = true;
 
-            // Create the current date
-            const date = createDate();
+    try {
+        const temp = await fetchTemperature(zip);
 
-            // Get temperature from the backend
-            const temp = await getTemp();
+        const entry = {
+            temp,
+            date: formatCurrentDate(),
+            feeling
+        };
 
-            // Prepare the journal entry
-            const data = {
-                temp,
-                date,
-                feeling
-            };
+        await saveJournalEntry(entry);
 
-            // Save journal data
-            await postData(data);
+        const savedEntry = await fetchLatestEntry();
 
-            // Retrieve the saved data
-            const allData = await getData();
+        renderEntry(savedEntry);
 
-            // Update the webpage
-            generateUI(allData);
+    } catch (error) {
+        console.error('Journal generation failed:', error);
 
-        } catch (error) {
-            // Log and display errors
-            console.error('An error occurred:', error);
+        setError(
+            error.message || 'Something went wrong. Please try again.'
+        );
 
-            if (errorMessage) {
-                errorMessage.textContent = error.message;
-            } else {
-                content.textContent = error.message;
-            }
-
-        } finally {
-            // Re-enable the button after success or failure
-            generate.disabled = false;
-        }
-    });
+    } finally {
+        generateBtn.disabled = false;
+    }
 }
 
-
-/* ==============================
-   8. Initialize Application
-================================ */
-
-// Register the Generate button event listener
-doAction();
+if (generateBtn) {
+    generateBtn.addEventListener('click', handleGenerate);
+}

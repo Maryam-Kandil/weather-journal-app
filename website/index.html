@@ -2,96 +2,75 @@
 <html lang="en">
 
 <head>
-    <!-- Character encoding -->
     <meta charset="UTF-8">
-
-    <!-- Responsive viewport settings -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Page title -->
     <title>Weather Journal App</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link
-        href="https://fonts.googleapis.com/css?family=Oswald:400,600,700|Ranga:400,700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&display=swap"
         rel="stylesheet"
     >
 
-    <!-- Main stylesheet -->
     <link rel="stylesheet" href="style.css">
+
+    <script src="app.js" defer></script>
 </head>
 
 <body>
 
-    <!-- Main application container -->
     <main id="app">
 
-        <!-- Application Header -->
         <header class="holder headline">
-            <h1>Weather Journal App</h1>
+           <h1>Weather Journal</h1>
+           <p>Your daily weather & mood journal</p>
         </header>
 
-        <!-- ZIP Code Input Section -->
         <section class="holder zip">
-
             <label for="zip">Enter ZIP Code</label>
-
             <input
                 type="text"
                 id="zip"
-                placeholder="e.g. 94040,us"
-                aria-describedby="error"
+                name="zip"
+                placeholder="Enter ZIP code here"
+                autocomplete="postal-code"
             >
-
         </section>
 
-        <!-- User Feelings Section -->
         <section class="holder feel">
-
             <label for="feelings">How are you feeling today?</label>
-
             <textarea
-                class="myInput"
                 id="feelings"
+                name="feelings"
                 placeholder="Enter your feelings here"
-                rows="9"
-                cols="50"
-                aria-describedby="error"
+                maxlength="300"
             ></textarea>
-
-            <button id="generate" type="button">
-                Generate
-            </button>
-
-            <!-- Display validation and request errors -->
-            <p id="error" role="alert" aria-live="assertive"></p>
-
         </section>
 
-        <!-- Latest Journal Entry Section -->
+        <button id="generate" type="button">
+            Generate
+        </button>
+
+        <p
+            id="error"
+            class="error"
+            role="alert"
+            aria-live="polite"
+        ></p>
+
         <section class="holder entry">
+            <div class="title">Most Recent Entry</div>
 
-            <h2 class="title">Most Recent Entry</h2>
-
-            <div id="entryHolder">
-
-                <div id="date"></div>
-
-                <div id="temp"></div>
-
-                <div id="content"></div>
-
-            </div>
-
+            <div id="date"></div>
+            <div id="temp"></div>
+            <div id="content"></div>
         </section>
 
     </main>
 
-    <!-- Main JavaScript file -->
-    <script src="app.js" defer></script>
-
 </body>
+
 </html>
